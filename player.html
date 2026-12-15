@@ -6,17 +6,17 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.5 "Inter","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);min-height:100vh}
 button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none}button:disabled,input:disabled,select:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:hover:not(:disabled){background:#ffffff12}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
-.shell{width:min(1500px,96%);margin:auto;padding:0 clamp(8px,2.1vw,34px) 36px}.top{display:flex;align-items:center;justify-content:space-between;min-height:86px;border-bottom:1px solid var(--line);margin-bottom:26px}.brand,.counter,.row,.actions,.controls,.transport{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;}.brand h1{font-size:21px;letter-spacing:.12em;margin:0}.counter{font:12px var(--mono);color:var(--muted)}.counter b{font-weight:500;color:var(--accent)}
+.shell{width:min(1500px,96%);margin:auto;padding:0 clamp(8px,2.1vw,34px) 36px}.top{display:flex;align-items:center;justify-content:space-between;min-height:86px;border-bottom:1px solid var(--line);margin-bottom:26px}.brand,.row,.controls,.transport{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;}.brand h1{font-size:21px;letter-spacing:.12em;margin:0}
 main{display:grid;grid-template-columns:clamp(240px,24vw,340px) minmax(0,1fr);gap:clamp(18px,2.5vw,38px);align-items:start}aside,.deck{min-width:0}aside{border:1px solid var(--line);border-radius:18px;padding:19px 12px}.row{justify-content:space-between;margin:0 6px 14px}.row h2{font-size:17px;margin:0}.icon{width:38px;height:38px;border-radius:10px;display:inline-grid;place-items:center;flex:none}.search{display:flex;align-items:center;gap:9px;margin:0 4px 15px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--muted)}.search svg{width:16px}.search input{width:100%;min-width:0;background:none;border:0;color:var(--ink);outline:0}.search:focus-within{border-color:var(--accent)}
 nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-color:#414751 transparent}.track{display:flex;align-items:center;gap:7px;width:100%;min-height:46px;border:1px solid transparent;border-radius:9px;text-align:left;padding:3px 10px 3px 4px;line-height:1.4}.track[aria-current=true]{background:var(--wash);color:var(--accent)}.index{display:grid;place-items:center;min-width:30px;font:12px var(--mono);color:var(--muted)}.track[aria-current=true] .index{color:var(--accent)}.track span:last-child{overflow-wrap:anywhere}.track svg{width:17px}.empty,#status{color:var(--muted);font-size:14px}.empty{margin:10px}.empty:empty,#status:empty{display:none}
 .screen{border:1px solid #ffffff25;border-radius:18px;overflow:hidden;background:#06070a;box-shadow:0 16px 65px #0005}.picture{aspect-ratio:16/9;position:relative;isolation:isolate;background:#030405}.picture video{display:block;width:100%;height:100%;object-fit:contain}
 .picture.fillWidth{overflow:hidden}.picture.fillWidth video{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%)}.cover{position:absolute;inset:0;isolation:isolate;overflow:hidden;display:grid;place-items:center;}
 .cover[hidden]{display:none}.hero,.primary{border-radius:50%;display:grid;place-items:center;}.hero{width:clamp(54px,7vw,84px);aspect-ratio:1;box-shadow:0 0 0 9px #ffffff0e,0 12px 40px #0005}.hero.sharedPrompt{display:flex;justify-content:center;align-items:center;gap:8px;width:auto;aspect-ratio:auto;border-radius:24px;padding:12px 20px}.hero.sharedPrompt svg{width:20px;height:20px}.hero svg{width:36%;height:36%}.controls{padding:10px 16px;gap:10px;background:var(--panel)}.screen-play{display:none}.screen:fullscreen .screen-play{display:inline-grid}.volume{width:clamp(40px,5vw,68px);accent-color:var(--accent)}@media(max-width:520px){.volume{display:none}}.time{font:12px var(--mono);color:var(--ink);white-space:nowrap}.seek{min-width:28px;flex:1;accent-color:var(--accent);cursor:pointer}.speed{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px}.screen:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#000}.screen:fullscreen .picture{flex:1;min-height:0;aspect-ratio:auto}
-.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:23px}.meta{min-width:0}.meta small{font:11px var(--mono);color:var(--accent);letter-spacing:.12em}.meta h2{font-size:clamp(22px,2.5vw,39px);line-height:1.24;letter-spacing:-.03em;margin:6px 0;overflow-wrap:anywhere}.transport{gap:4px}.primary{width:46px;height:46px}.actions{margin-top:15px;padding-top:16px;border-top:1px solid var(--line);justify-content:space-between}.songHeading{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}.songHeading h2{min-width:0;max-width:100%}#tagView{display:flex;align-items:center;flex-wrap:wrap;gap:2px}#tagText:not(:empty){margin-right:4px}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:23px}.meta{min-width:0}.meta small{font:11px var(--mono);color:var(--accent);letter-spacing:.12em}.meta h2{font-size:clamp(22px,2.5vw,39px);line-height:1.24;letter-spacing:-.03em;margin:6px 0;overflow-wrap:anywhere}.transport{gap:4px}.primary{width:46px;height:46px}.songHeading{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}.songHeading h2{min-width:0;max-width:100%}#tagView{display:flex;align-items:center;flex-wrap:wrap;gap:2px}#tagText:not(:empty){margin-right:4px}
 #tagView button{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:5px;color:var(--accent)}#tagView svg{width:17px;height:17px}#shareSong svg{fill:currentColor;stroke:none}
-.toggle{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
-.toggle input{accent-color:var(--accent);width:17px;height:17px}.position{font:12px var(--mono);color:var(--muted)}#status{margin-top:12px}
-@media(max-width:760px){.top{min-height:62px;margin-bottom:14px}.shell{width:100%;padding:0 13px 20px}main{display:flex;flex-direction:column-reverse;gap:16px}aside,.deck{width:100%}aside{padding:13px 9px}nav{max-height:40vh}.summary{margin-top:13px}.actions{margin-top:10px;padding-top:9px}.controls{gap:5px;padding:6px}.controls .icon{width:31px}.time{font-size:10px}.speed{font-size:12px}.screen{border-radius:13px}.transport{gap:0}}
+
+#status{margin-top:12px}
+@media(max-width:760px){.top{min-height:62px;margin-bottom:14px}.shell{width:100%;padding:0 13px 20px}main{display:flex;flex-direction:column-reverse;gap:16px}aside,.deck{width:100%}aside{padding:13px 9px}nav{max-height:40vh}.summary{margin-top:13px}.controls{gap:5px;padding:6px}.controls .icon{width:31px}.time{font-size:10px}.speed{font-size:12px}.screen{border-radius:13px}.transport{gap:0}}
 [hidden]{display:none!important}.track .info{flex:1;min-width:0;text-align:left}.info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}.heat{color:var(--muted);flex:none;margin-left:auto}.heat.gold{color:#f3cb84}.heat svg{width:16px;height:16px}.tags{margin-top:8px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.tags button{color:var(--accent);border-radius:6px;min-height:30px}.tags input{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px;width:min(100%,330px)}.tags form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.tags form small{color:#ffcba7}.summary .meta{flex:1}.transport{flex:none}@media(max-width:760px){.track{padding-left:2px;gap:5px}.index{min-width:21px}.summary{flex-wrap:wrap}}
 @media (pointer:coarse) {
   html,body { touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -150,7 +150,7 @@ dialog[open]{animation:rise .22s ease-out}
 .mark{background:none;box-shadow:none;color:var(--accent);width:32px}
 .mark svg{width:32px;height:32px;stroke-width:1.45}
 #openThemes{font:500 25px "Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.26em}
-.counter{letter-spacing:.12em;gap:9px}
+
 aside{
   background:transparent;box-shadow:none;
   border:1px solid color-mix(in srgb,var(--accent) 13%,transparent);
@@ -211,7 +211,7 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 #tagView{gap:5px}
 #tagView button{color:var(--muted)}
 #tagView button:hover{color:var(--accent)}
-.actions{border-color:#ffffff10;margin-top:14px;padding-top:12px}
+
 .controls{border:none;background:var(--surface),var(--panel);gap:12px}
 .time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .controls input[type=range]{
@@ -228,9 +228,9 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 .speed{appearance:none;background:transparent;border:0;cursor:pointer;font-size:13px;padding:6px;min-height:34px;text-align:center}
 .speed:hover{background:var(--wash)}
 .speed option{background:var(--panel);color:var(--ink)}
-.modePicker{display:flex}
-.modePicker select{width:auto;padding-inline:8px}
-.modePicker::after{content:"⌄";pointer-events:none;margin-left:-10px;transform:translateY(-3px)}
+
+
+
 @supports (appearance:base-select){
   .speed,.speed::picker(select){appearance:base-select}
   .speed::picker-icon{display:none}
@@ -251,7 +251,7 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
   .primary{width:42px;height:42px}
   .summary{gap:10px}
   .track{min-height:49px;gap:7px}
-  .actions{margin-top:8px;padding-top:6px}
+
   aside .row{margin-bottom:9px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -305,15 +305,42 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 :root[data-palette=ambient][data-sampled] .screen{box-shadow:0 12px 26px #0005}
 :root[data-palette=ambient][data-sampled] .controls{background:linear-gradient(115deg,var(--sw),transparent 45%,var(--se)),#101114}
 :root[data-palette=ambient][data-sampled] .search{background:var(--wash)}
+#tagView #mode{color:var(--accent)}
+#mode svg{width:19px;height:19px}
+@media(max-width:760px){
+  #tagView{gap:0}
+  #tagText{max-width:100%}
+  #tagView button{width:34px;height:34px}
+  main{gap:10px}
+}
+@media(max-width:760px) and (min-height:640px) and (orientation:portrait){
+  .shell{
+    height:100vh;height:100dvh;display:flex;flex-direction:column;
+    padding-bottom:max(10px,env(safe-area-inset-bottom));
+  }
+  .top{min-height:54px;margin:0;flex:none}
+  main{min-height:0;flex:1}
+  .deck{flex:none}
+  .summary{margin-top:10px;flex-wrap:nowrap}
+  .tags{margin-top:3px}
+  #tagText:not(:empty){flex-basis:100%;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  aside{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;padding-block:6px}
+  aside>*,.track{flex-shrink:0}
+  aside .row,.search{margin-bottom:6px}
+  #files,#tagGrid{flex:1;min-height:48px;max-height:none;overflow:auto;overscroll-behavior:contain}
+  #files:empty,#tagGrid:empty{display:none}
+  #tagGrid{align-content:flex-start}
+}
 </style></head><body>
-<div class="shell"><header class="top"><div class="brand"><span class="mark" data-icon="brand"></span><h1><button id="openThemes" title="切换主题" aria-label="夜音，切换主题" aria-haspopup="dialog" aria-controls="themes">夜音</button></h1></div><div class="counter">视频库 <b id="count">—</b></div></header>
+<div class="shell"><header class="top"><div class="brand"><span class="mark" data-icon="brand"></span><h1><button id="openThemes" title="切换主题" aria-label="夜音，切换主题" aria-haspopup="dialog" aria-controls="themes">夜音</button></h1></div></header>
 <main><aside><div class="row"><div class="tabs" role="group" aria-label="曲库视图"><button data-view="all" aria-pressed="true">播放列表</button><button data-view="rank" aria-pressed="false">排行榜</button><button data-view="tags" aria-pressed="false">标签列表</button></div><button class="icon" id="reload" title="刷新列表" aria-label="刷新列表" data-icon="refresh"></button></div><div id="context" hidden><button id="backTags" hidden>‹ 全部标签</button><span id="contextText"></span></div><label class="search" id="searchBox"><span data-icon="search"></span><input type="search" id="search" aria-label="搜歌名或标签，多个词用空格分隔，匹配所有词" placeholder="搜歌名或标签 · 空格分词"></label><div id="filterBar" hidden><span id="matches" role="status"></span><button id="clearFilter">清除筛选</button></div><div id="tagGrid" class="tagGrid" hidden></div><nav id="files" aria-label="视频文件"></nav><p class="empty" id="empty"></p></aside>
 <section class="deck"><div class="stage">
 <div class="halo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="screen" id="screen"><div class="picture"><video playsinline preload="metadata" aria-label="视频画面"></video><div class="cover" id="cover"><span class="record" aria-hidden="true"></span><button id="hero" class="hero" disabled title="播放" aria-label="播放" data-icon="play"></button></div></div>
 <div class="controls"><button id="screenPlay" class="icon screen-play" aria-label="播放" data-icon="play"></button><span class="time" id="elapsed">0:00</span><input class="seek" type="range" id="seek" aria-label="播放进度" min="0" max="1000" value="0" disabled><span class="time" id="duration">0:00</span><button class="icon" id="mute" aria-label="静音" title="静音" data-icon="volume"></button><input class="volume" type="range" id="volume" aria-label="音量" min="0" max="1" step="0.01" value="1"><select class="speed" id="speed" aria-label="播放速度"><option value="0.9">0.9×</option><option value="0.95">0.95×</option><option value="1.0" selected>1.0×</option><option value="1.05">1.05×</option><option value="1.1">1.1×</option></select><button class="icon" id="full" title="全屏" aria-label="全屏" data-icon="full"></button></div></div>
-</div><div class="summary"><div class="meta"><div class="songHeading"><h2 id="name">选择视频</h2></div><div class="tags" id="tagArea" hidden><div id="tagView"><span id="tagText"></span> <button id="editTags" title="编辑标签" aria-label="编辑标签"></button><button id="openStory" title="背后故事" aria-label="背后故事" aria-haspopup="dialog" data-icon="book" hidden></button><button type="button" id="shareSong" title="分享这首歌" aria-label="分享这首歌" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3.5 22 11l-8 7v-4.5c-5.6 0-9 2-12 6 1-7.4 4.9-12 12-12z"/></svg></button></div><form id="tagForm" hidden><input id="tagInput" aria-label="歌曲标签" placeholder="每个标签 2–5 个字，用空格分隔"><button id="saveTags">保存</button><button id="cancelTags" type="button">取消</button><small role="status" id="tagError"></small></form></div></div><div class="transport"><button class="icon" id="prev" title="上一个" aria-label="上一个" disabled data-icon="prev"></button><button id="play" class="primary" aria-label="播放" title="播放" disabled data-icon="play"></button><button class="icon" id="next" title="下一个" aria-label="下一个" disabled data-icon="next"></button></div></div>
-<div class="actions"><span class="position" id="position">— / —</span><label class="toggle modePicker"><select class="speed" id="mode" aria-label="播放模式"><option value="order">顺序播放</option><option value="shuffle" selected>随机播放</option><option value="one">单曲循环</option><option value="all">列表循环</option><option value="stop">播完即停</option></select></label></div><p id="status" role="status"></p></section></main></div>
+</div><div class="summary"><div class="meta"><div class="songHeading"><h2 id="name">选择视频</h2></div><div class="tags" id="tagArea" hidden><div id="tagView"><span id="tagText"></span> <button id="editTags" title="编辑标签" aria-label="编辑标签"></button><button id="openStory" title="背后故事" aria-label="背后故事" aria-haspopup="dialog" data-icon="book" hidden></button><button type="button" id="shareSong" title="分享这首歌" aria-label="分享这首歌" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3.5 22 11l-8 7v-4.5c-5.6 0-9 2-12 6 1-7.4 4.9-12 12-12z"/></svg></button><button type="button" id="mode" value="shuffle"></button></div><form id="tagForm" hidden><input id="tagInput" aria-label="歌曲标签" placeholder="每个标签 2–5 个字，用空格分隔"><button id="saveTags">保存</button><button id="cancelTags" type="button">取消</button><small role="status" id="tagError"></small></form></div></div><div class="transport"><button class="icon" id="prev" title="上一个" aria-label="上一个" disabled data-icon="prev"></button><button id="play" class="primary" aria-label="播放" title="播放" disabled data-icon="play"></button><button class="icon" id="next" title="下一个" aria-label="下一个" disabled data-icon="next"></button></div></div>
+<p id="status" role="status"></p></section></main></div>
 <dialog id="themes" aria-labelledby="themesTitle">
   <div class="storyHead"><h2 id="themesTitle">主题</h2><button class="icon" id="closeThemes" aria-label="关闭主题" data-icon="close"></button></div>
   <div class="palettes">
@@ -648,14 +675,29 @@ function step(direction,automatic=false){
   }
   if(!queue.length)return;
   const position=queue.indexOf(active);
-  if(automatic && mode.value==="stop")return;
   if(automatic && mode.value==="one" && position!==-1){newRound();media.currentTime=0;start();return}
   let target=position===-1?(direction>0?0:queue.length-1):position+direction;
-  if(filtered||mode.value==="all")target=(target+queue.length)%queue.length;
+  if(filtered)target=(target+queue.length)%queue.length;
   const index=queue[target];
   if(index!==undefined)select(index,true,true);
 }
-mode.onchange=()=>{pastTracks=[];forwardTracks=[];resetQueue();controls()};
+const modes={order:"顺序播放",shuffle:"随机播放",one:"单曲循环"};
+Object.assign(paths,{
+  order:"M3 5h13M3 11h13M3 17h7m3 0h8m-3-3 3 3-3 3",
+  shuffle:"M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-3-3 3 3-3 3",
+  one:"M17 2l3 3-3 3M20 5H7a4 4 0 0 0-4 4v3m4 10-3-3 3-3m-3 3h13a4 4 0 0 0 4-4v-3m-11-1 2-2v6"
+});
+function showMode(){
+  icon(mode,mode.value);
+  label(mode,modes[mode.value]+"，点击切换播放模式");
+}
+showMode();
+mode.onclick=()=>{
+  const keys=Object.keys(modes);
+  mode.value=keys[(keys.indexOf(mode.value)+1)%keys.length];
+  showMode();
+  pastTracks=[];forwardTracks=[];resetQueue();controls();
+};
 const title=file=>file.name;
 function clock(n){n=Math.floor(Number.isFinite(n)?n:0);return (n>=3600?Math.floor(n/3600)+":":"")+String(Math.floor(n/60)%60).padStart(n>=3600?2:1,"0")+":"+String(n%60).padStart(2,"0")}
 function paintRange(input){
@@ -685,11 +727,10 @@ function controls(){
   if(system){try{system.playbackState=active<0?"none":playing?"playing":"paused"}catch{}}
   for(const id of ["play","screenPlay"]){icon($(id),playing?"pause":"play");label($(id),playing?"暂停":"播放")}
 
-  const wrap=filtered||mode.value==="all",position=queue.indexOf(active);
+  const wrap=filtered,position=queue.indexOf(active);
   $("prev").disabled=mode.value==="shuffle"?!pastTracks.length && !queue.some(i=>i!==active):!queue.length||!wrap&&position===0;
   $("next").disabled=mode.value==="shuffle"?!forwardTracks.length && !queue.length:!queue.length||!wrap&&position===queue.length-1;
   $("shareSong").disabled=$("hero").disabled=$("play").disabled=active<0;
-  $("position").textContent=filtered&&position===-1?"当前曲目在歌单外":(position<0?"—":String(position+1).padStart(2,"0"))+" / "+String(queue.length).padStart(2,"0");
 }
 function render(){
   const overview=tagOverview();
@@ -699,7 +740,6 @@ function render(){
   $("context").hidden=view==="all"||overview;
   $("backTags").hidden=view!=="tags";
   $("contextText").textContent=view==="rank"?"近 30 天 · 播放超过 5 次上榜":selectedTag;
-  $("count").textContent=items.length;
   if(overview){
     const counts=new Map();
     for(const item of items)for(const tag of new Set(item.tags))counts.set(tag,(counts.get(tag)||0)+1);
@@ -720,7 +760,7 @@ function render(){
     name.className="info";name.textContent=file.name;if(file.tags.length){const sub=document.createElement("small");sub.textContent=file.tags.join(" · ");name.append(sub)}b.append(num,name,badge(file.count));b.title=[file.name,tier(file.count)].filter(Boolean).join(" · ");b.onclick=()=>select(i,true);fragment.append(b);
   });
   $("empty").textContent=fragment.childNodes.length?"":filtered?"没有匹配的歌曲或标签":view==="rank"?"最近 30 天还没有歌曲上榜":view==="tags"?"这个标签下暂无歌曲":"暂无视频附件";
-  $("files").replaceChildren(fragment);$("count").textContent=items.length;
+  $("files").replaceChildren(fragment);
 }
 function revealCurrentTrack(){
   const list=$("files");
