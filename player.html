@@ -59,8 +59,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
 [data-palette=gilded]{
   --bg:#140c0a;--panel:#2b1b14;--ink:#fff1db;--muted:#d4b79a;
   --accent:#ffda91;--light:#e6943c;--shade:#79331d;--depth:0 24px 55px #000a;
-  --surface:repeating-linear-gradient(0deg,#fff2d003 0 1px,transparent 1px 3px),
-    linear-gradient(125deg,#53311b,var(--panel) 38%,#21140f 80%,#432616);
+  --surface:linear-gradient(125deg,#53311b,var(--panel) 38%,#21140f 80%,#432616);
 }
 :root[data-palette=gilded] body::before{
   background:radial-gradient(ellipse at 72% 6%,#df842d44,transparent 58%),
@@ -285,10 +284,9 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 .screen{position:relative}
 @media(prefers-reduced-motion:reduce){.stage{transition:none}}
 
-/* Satin aluminium, brushed brass, frosted glass and smoked glass. */
+/* Satin aluminium, polished brass, frosted glass and smoked glass. */
 :root[data-palette=gilded]{
-  --metal:repeating-linear-gradient(0deg,#603b1614 0 1px,transparent 1px 3px),
-    linear-gradient(125deg,#996335,#ffdfa3 30%,#c69455 60%,#ffe7b5 90%);
+  --metal:linear-gradient(125deg,#996335,#ffdfa3 30%,#c69455 60%,#ffe7b5 90%);
   --rim:inset 0 1px #ffe2a94d,0 0 0 1px #6a4e2c66,var(--depth);
 }
 :root[data-palette=gilded] .record::after{
