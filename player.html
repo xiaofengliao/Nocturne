@@ -340,21 +340,75 @@ picture.after(audio);
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let media=ios && document.hidden?audio:picture;
 let wantsPlayback=false, playRequest=0;
+// One recovery budget per foreground handoff. Keep the original listening session.
+let recovery=null;
+function cancelRecovery(){
+  if(!recovery)return;
+  clearTimeout(recovery.timer);
+  recovery=null;
+  $("status").textContent="";
+}
+function watchRecovery(){
+  clearTimeout(recovery.timer);
+  recovery.timer=setTimeout(()=>retryVideo("视频加载超时"),12000);
+}
+function mediaFailure(code){
+  return ({1:"媒体加载中断",2:"视频网络请求失败",3:"视频解码失败",4:"视频资源不可用或格式不受支持"})[code]||"视频加载失败";
+}
+function retryVideo(reason){
+  const job=recovery;
+  if(!job || job.waiting)return;
+  clearTimeout(job.timer);
+  playRequest++;
+  picture.pause();
+  anchor=null;
+  if(job.attempts>=2){
+    pausePlayback();
+    $("status").textContent=reason+"，恢复失败，请重新选择歌曲";
+    controls();
+    return;
+  }
+  job.waiting=true;
+  job.attempts++;
+  $("status").textContent="正在恢复视频播放（"+job.attempts+"/2）";
+  controls();
+  job.timer=setTimeout(()=>{
+    if(recovery!==job)return;
+    if(document.hidden || !wantsPlayback || navigator.audioSession?.state==="interrupted"){
+      cancelRecovery();
+      return;
+    }
+    job.waiting=false;
+    job.loading=true;
+    // Reload the no-store play endpoint to request a fresh Feishu redirect.
+    picture.load();
+    watchRecovery();
+  },job.attempts===1?350:1200);
+}
 function pausePlayback(){
+  const recovering=!!recovery;
+  cancelRecovery();
   wantsPlayback=false;
   playRequest++;
   media.pause();
+  if(recovering)controls();
 }
 function usePlayer(next){
   if(media===next)return;
   const previous=media, src=previous.getAttribute("src");
-  const position=previous.currentTime, ended=previous.ended;
+  const position=recovery?.position??previous.currentTime, ended=previous.ended;
+  cancelRecovery();
   sample();anchor=null;playRequest++;
   previous.autoplay=false;
   previous.pause();
   media=next;
   if(!src)return;
-  if(next.getAttribute("src")!==src)next.src=src;
+  if(next===picture && !document.hidden && wantsPlayback && !ended &&
+     navigator.audioSession?.state!=="interrupted"){
+    recovery={position,attempts:0};
+    watchRecovery();
+  }
+  if(next.getAttribute("src")!==src || next.error)next.src=src;
   next.currentTime=position;
   next.muted=previous.muted;
   next.volume=previous.volume;
@@ -371,7 +425,7 @@ if(ios){
   const followVisibility=()=>{
     const next=document.hidden?audio:picture;
     if(next!==media)usePlayer(next);
-    else if(!document.hidden && wantsPlayback && media.paused && !media.ended &&
+    else if(!recovery && !document.hidden && wantsPlayback && media.paused && !media.ended &&
             navigator.audioSession?.state!=="interrupted")start(false,true);
   };
   document.addEventListener("visibilitychange",followVisibility);
@@ -626,7 +680,7 @@ function progress(){
   $("elapsed").textContent=clock(t);$("duration").textContent=clock(d);
 }
 function controls(){
-  const playing=!media.paused&&!media.ended;
+  const playing=!!recovery || (!media.paused&&!media.ended);
   $("files").classList.toggle("playing",playing);
   if(system){try{system.playbackState=active<0?"none":playing?"playing":"paused"}catch{}}
   for(const id of ["play","screenPlay"]){icon($(id),playing?"pause":"play");label($(id),playing?"暂停":"播放")}
@@ -690,6 +744,15 @@ async function start(shared=false,handoff=false){
   wantsPlayback=true;
   try{await player.play()}catch(e){
     if(request!==playRequest||player!==media||e.name==="AbortError")return;
+    if(recovery){
+      if(e.name!=="NotAllowedError"){
+        retryVideo(mediaFailure(player.error?.code));
+        return;
+      }
+      cancelRecovery();
+      wantsPlayback=false;
+      controls();
+    }
     if(handoff && player===audio && document.hidden && e.name==="NotAllowedError"){
       usePlayer(picture);
       return;
@@ -712,7 +775,10 @@ function select(i,play,fromQueue=false,shared=false){
     upcoming=upcoming.filter(index=>index!==i);
   }
   sample();active=i;newRound();closeEditor();details();pausePlayback();$("cover").hidden=false;$("status").textContent="";
-  sharedPrompt(false);systemTitle();media.autoplay=shared;media.src="play/"+encodeURIComponent(items[i].id);media.playbackRate=Number($("speed").value);
+  sharedPrompt(false);systemTitle();media.autoplay=shared;media.src="play/"+encodeURIComponent(items[i].id);
+  // A failed handoff can leave a pending seek even after replacing src.
+  media.currentTime=0;
+  media.playbackRate=Number($("speed").value);
   $("name").textContent=title(items[i]);
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
     document.querySelector(".meta").animate([{opacity:.25},{opacity:1}],{duration:300});
@@ -781,7 +847,7 @@ async function refresh(){
     else{const other=media===audio?picture:audio;other.removeAttribute("src");other.load();systemTitle();newRound();closeEditor();details();pausePlayback();media.removeAttribute("src");media.load();$("cover").hidden=false;$("name").textContent="选择视频";render();controls();progress()}
   }catch(e){$("status").textContent=e.message+"。请点击刷新重试。"}finally{$("reload").disabled=false}
 }
-function toggle(){if(media.paused||media.ended){if(media.ended)newRound();start()}else pausePlayback()}
+function toggle(){if(recovery){pausePlayback();return}if(media.paused||media.ended){if(media.ended)newRound();start()}else pausePlayback()}
 $("hero").onclick=toggle;$("play").onclick=$("screenPlay").onclick=picture.onclick=toggle;
 $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
 function applyFilter(){rebuildQueue();render();controls()}
@@ -799,6 +865,11 @@ for(const element of [picture,audio]){
   const on=(event,fn)=>element.addEventListener(event,()=>{if(element===media)fn()});
   on("loadedmetadata",()=>{
     media.playbackRate=Number($("speed").value);
+    if(recovery?.loading && !recovery.waiting){
+      recovery.loading=false;
+      picture.currentTime=recovery.position;
+      start(false,true);
+    }
   });
 on("seeking",()=>{anchor=null});
 on("seeked",()=>{if(!media.paused)mark()});
@@ -806,10 +877,15 @@ on("waiting",()=>{sample();anchor=null});
 on("ratechange",()=>{if(anchor){sample();mark()}});
 
 on("volumechange",()=>{$("volume").value=media.muted?0:media.volume;paintRange($("volume"));icon($("mute"),media.muted?"muted":"volume");label($("mute"),media.muted?"取消静音":"静音")});
-on("playing",()=>{media.autoplay=false;sharedPrompt(false);registerSystemControls();mark();$("cover").hidden=true;$("status").textContent="";controls()});
+on("playing",()=>{if(media.paused||recovery?.waiting||recovery?.loading)return;cancelRecovery();media.autoplay=false;sharedPrompt(false);registerSystemControls();mark();$("cover").hidden=true;$("status").textContent="";controls()});
 on("pause",()=>{sample();anchor=null;controls()});on("timeupdate",()=>{sample();progress()});on("durationchange",progress);
 on("ended",()=>{if(!media.ended || !wantsPlayback)return;wantsPlayback=false;finishRound();controls();step(1,true)});
-on("error",()=>{if(media.hasAttribute("src"))$("status").textContent="视频加载失败，请重新选择文件，或检查附件权限与视频编码"});
+on("error",()=>{
+  if(!media.hasAttribute("src") || !media.error)return;
+  const reason=mediaFailure(media.error.code);
+  if(recovery)retryVideo(reason);
+  else $("status").textContent=reason+"，请重新选择文件";
+});
 
 }
 function registerSystemControls(){
