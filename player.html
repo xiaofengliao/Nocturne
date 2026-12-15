@@ -24,7 +24,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   .controls .seek { min-width:0; }
   .tags form { min-width:0; }
 }
-.heat[data-level] svg{fill:currentColor;stroke-width:1.2}.heat[data-level="星星"]{color:#ffcf73}.heat[data-level="月亮"]{color:#b6aeff}.heat[data-level="太阳"]{color:#ffad65}.heat[data-level="皇冠"]{color:#f0c065}
+.heat[data-level="星星"]{color:#ffcf73}.heat[data-level="月亮"]{color:#b6aeff}.heat[data-level="太阳"]{color:#ffad65}.heat[data-level="皇冠"]{color:#f0c065}
 #filterBar{display:flex;align-items:center;justify-content:space-between;margin:0 5px 9px;color:var(--muted);font-size:12px}#clearFilter{color:var(--accent);padding:5px 8px}.search input::-webkit-search-cancel-button{display:none}
 .tabs{display:flex;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:11px;flex:1}.tabs button{flex:1;padding:7px 2px;border-radius:8px;font-size:13px;white-space:nowrap;color:var(--muted)}.tabs button[aria-pressed=true]{background:var(--wash);color:var(--accent)}aside .row{gap:5px}.tagGrid{display:flex;gap:8px;flex-wrap:wrap;padding:4px}.tagGrid button,#backTags{border:1px solid var(--line);border-radius:9px;padding:7px 10px;color:var(--ink)}.tagGrid small{font:11px var(--mono);color:var(--muted);margin-left:6px}#context{display:flex;align-items:center;gap:8px;margin:2px 5px 12px;color:var(--muted);font-size:13px}#backTags{color:var(--accent);padding:3px 7px}
 .screen.expanded{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:black}.screen.expanded .picture{flex:1;min-height:0;aspect-ratio:auto}.screen.expanded .screen-play{display:inline-grid}
@@ -42,11 +42,32 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   --rim:inset 0 1px var(--line),var(--depth);
   --metal:linear-gradient(118deg,#a8adb6,#f7fafc 33%,#c7cbd0 61%,#f2f4f8 92%);
 }
+[data-palette=eclipse]{
+  --bg:#050b17;--panel:#101e35;--ink:#f0f6ff;--muted:#a5bada;
+  --accent:#a9daff;--light:#609fff;--shade:#214990;
+  --metal:linear-gradient(122deg,#88a9d3,#f4fcff 32%,#9bc6f5 63%,#e5f3ff);
+  --surface:linear-gradient(112deg,#203a60,#101d35 52%,#132945);
+}
+:root[data-palette=eclipse] body::before{
+  background:radial-gradient(ellipse at 75% 8%,#336bca55,transparent 57%),
+    radial-gradient(ellipse at 5% 70%,#11658536,transparent 49%);
+}
+:root[data-palette=eclipse] .record::after{
+  background:radial-gradient(circle at 42% 43%,#0a152d 46%,#3767a7 57%,#cdeaff 65%,#5288d4 68%,#102b58 71%);
+  box-shadow:0 0 0 4px #080f1e,0 0 22px #6aaeff66;
+}
 [data-palette=gilded]{
-  --bg:#100e0b;--panel:#211d19;--ink:#f6eee2;--muted:#bfae99;
-  --accent:#edcb91;--light:#d19953;--shade:#593522;--depth:0 24px 55px #000a;
+  --bg:#140c0a;--panel:#2b1b14;--ink:#fff1db;--muted:#d4b79a;
+  --accent:#ffda91;--light:#e6943c;--shade:#79331d;--depth:0 24px 55px #000a;
   --surface:repeating-linear-gradient(0deg,#fff2d003 0 1px,transparent 1px 3px),
-    linear-gradient(125deg,#332b21,var(--panel) 38%,#171411 80%,#282117);
+    linear-gradient(125deg,#53311b,var(--panel) 38%,#21140f 80%,#432616);
+}
+:root[data-palette=gilded] body::before{
+  background:radial-gradient(ellipse at 72% 6%,#df842d44,transparent 58%),
+    radial-gradient(ellipse at 4% 62%,#982e2440,transparent 52%);
+}
+:root:is([data-palette=eclipse],[data-palette=gilded]) aside{
+  background:linear-gradient(155deg,var(--wash),transparent 65%);
 }
 [data-palette=aurora]{
   --bg:#090b19;--panel:#191c35;--ink:#f1efff;--muted:#b1b5d5;
@@ -130,7 +151,11 @@ dialog[open]{animation:rise .22s ease-out}
 .mark svg{width:32px;height:32px;stroke-width:1.45}
 #openThemes{font:500 25px "Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.26em}
 .counter{letter-spacing:.12em;gap:9px}
-aside{background:transparent;box-shadow:none;border:none;padding:0}
+aside{
+  background:transparent;box-shadow:none;
+  border:1px solid color-mix(in srgb,var(--accent) 13%,transparent);
+  padding:10px clamp(8px,1vw,14px) 12px;
+}
 aside .row{margin:0 0 14px}
 .tabs{position:relative;background:none;border:none;padding:0;gap:0}
 .tabs button{font-size:14px;padding:10px 0}
@@ -146,7 +171,7 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 .track[aria-current=true]{background:linear-gradient(95deg,var(--wash),transparent 96%);background-origin:border-box;border-radius:7px}
 .info small{margin-top:3px;letter-spacing:.04em;opacity:.9}
 .index{font-size:11px}
-.heat[data-level] svg{width:16px;height:16px;stroke-width:1.65;fill:color-mix(in srgb,currentColor 16%,transparent);filter:drop-shadow(0 0 4px var(--wash))}
+.heat[data-level] svg{width:16px;height:16px;stroke-width:1.35;fill:currentColor;filter:drop-shadow(0 0 4px var(--wash))}
 .index path{transform-origin:center;transform-box:fill-box}
 .playing .index path{animation:levels .72s ease-in-out infinite alternate}
 .index path:nth-child(2){animation-delay:-.45s}
