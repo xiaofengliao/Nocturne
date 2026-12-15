@@ -1,0 +1,8 @@
+{
+  "appId": "",
+  "appSecret": "",
+  "tableUrl": "https://你的租户.feishu.cn/base/多维表格标识?table=tbl数据表标识",
+  "attachmentField": "附件",
+  "port": 3010,
+  "playTableId": "tbl播放记录表ID"
+}

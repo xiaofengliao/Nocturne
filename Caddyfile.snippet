@@ -1,0 +1,9 @@
+# 放入现有 HTTPS 站点块中
+redir /videos /videos/
+handle /videos/* {
+    basic_auth {
+        viewer REPLACE_WITH_CADDY_PASSWORD_HASH
+    }
+    reverse_proxy 127.0.0.1:3010
+}
+
