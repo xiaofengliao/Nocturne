@@ -908,7 +908,7 @@ function setupThemes(){
   }
   let saved;
   try{saved=localStorage.getItem(key)}catch{}
-  apply([...options].some(button=>button.dataset.palette===saved)?saved:"ambient");
+  apply([...options].some(button=>button.dataset.palette===saved)?saved:"aurora");
   options.forEach(button=>button.onclick=()=>{
     apply(button.dataset.palette);
     try{localStorage.setItem(key,button.dataset.palette)}catch{}
