@@ -16,7 +16,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
 #tagView button{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:5px;color:var(--accent)}#tagView svg{width:17px;height:17px}#shareSong svg{fill:currentColor;stroke:none}
 
 #status{margin-top:12px}
-@media(max-width:760px){.top{min-height:62px;margin-bottom:14px}.shell{width:100%;padding:0 13px 20px}main{display:flex;flex-direction:column-reverse;gap:16px}aside,.deck{width:100%}aside{padding:13px 9px}nav{max-height:40vh}.summary{margin-top:23px}.controls{gap:5px;padding:6px}.controls .icon{width:31px}.time{font-size:10px}.speed{font-size:12px}.screen{border-radius:13px}.transport{gap:0}}
+@media(max-width:760px){.top{min-height:62px;margin-bottom:14px}.shell{width:100%;padding:0 13px 20px}main{display:flex;flex-direction:column-reverse;gap:16px}aside,.deck{width:100%}aside{padding:13px 9px}nav{max-height:40vh}.summary{margin-top:23px}.controls{gap:5px;padding:6px}.controls .icon{width:31px}.time{font-size:10px}.speed{font-size:12px}.screen,aside{border-radius:13px}.transport{gap:0}}
 [hidden]{display:none!important}.track .info{flex:1;min-width:0;text-align:left}.info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}.heat{color:var(--muted);flex:none;margin-left:auto}.heat.gold{color:#f3cb84}.heat svg{width:16px;height:16px}.tags{margin-top:18px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.tags button{color:var(--accent);border-radius:6px;min-height:30px}.tags input{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px;width:min(100%,330px)}.tags form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.tags form small{color:#ffcba7}.summary .meta{flex:1}.transport{flex:none}@media(max-width:760px){.track{padding-left:2px;gap:5px}.index{min-width:21px}.summary{flex-wrap:wrap}}
 @media (pointer:coarse) {
   html,body { touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -153,7 +153,7 @@ dialog[open]{animation:rise .22s ease-out}
 
 aside{
   background:transparent;box-shadow:none;
-  border:1px solid color-mix(in srgb,var(--accent) 13%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);
   padding:10px clamp(8px,1vw,14px) 12px;
 }
 aside .row{margin:0 0 14px}
