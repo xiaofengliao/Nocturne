@@ -81,7 +81,8 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
 :root{color-scheme:dark;--mono:"IBM Plex Mono",Consolas,monospace;transition:--light 2s,--accent 1.6s}
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse at 69% 30%,color-mix(in srgb,var(--light) 23%,transparent),transparent 55%);
+  background:radial-gradient(ellipse at 69% 30%,color-mix(in srgb,var(--light) 23%,transparent),transparent 55%),
+    radial-gradient(ellipse at 15% 5%,color-mix(in srgb,var(--shade) 58%,transparent),transparent 52%);
 }
 body,button,aside,.controls,.screen,dialog,select,.mark{
   transition:background-color .4s,color .35s,border-color .35s,box-shadow .4s,transform .16s,filter .2s;
@@ -319,10 +320,6 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
   main{gap:10px}
 }
 @media(max-width:760px) and (min-height:640px) and (orientation:portrait){
-  /* Keep the document and the player on the same viewport as Safari's bars resize. */
-  html,body{overscroll-behavior-y:none}
-  body{position:relative;min-height:100dvh}
-  body::before{position:absolute}
   .shell{
     height:100vh;height:100dvh;display:flex;flex-direction:column;
     padding-bottom:calc(10px + max(10px,env(safe-area-inset-bottom)));
