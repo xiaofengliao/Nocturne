@@ -262,6 +262,12 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
     background-size:100% 100dvh;
     @media(prefers-reduced-motion:no-preference){transition:background-color .4s}
   }
+  /* Match the rendered top edge for WebKit, keeping the original base
+     beneath the translucent artwork so the header isn't tinted twice. */
+  .ios-home:is([data-palette=ivory],[data-palette=mist]) .top{
+    background-color:var(--status-bg);
+    background-image:var(--page-art),linear-gradient(var(--bg),var(--bg));
+  }
   .controls{gap:5px;padding:5px 7px}
   .time{font-size:10px}
   .controls .speed{padding:2px;font-size:12px}
@@ -350,13 +356,13 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 }
 /* Daylight palettes */
 [data-palette=ivory]{
-  --bg:#faf5eb;--panel:#fffaf3;--ink:#392923;--muted:#765e52;
+  --bg:#faf5eb;--status-bg:#f3e1d2;--panel:#fffaf3;--ink:#392923;--muted:#765e52;
   --accent:#983f28;--light:#c47652;--shade:#eecbb2;--spark:#b43c28;
   --surface:linear-gradient(115deg,#fffaf3,#f4e4d2);
   --metal:linear-gradient(140deg,#fff3d2,#efad7a 65%,#d78758);
 }
 [data-palette=mist]{
-  --bg:#eef6fc;--panel:#f9fcff;--ink:#152e46;--muted:#506780;
+  --bg:#eef6fc;--status-bg:#d5e8f2;--panel:#f9fcff;--ink:#152e46;--muted:#506780;
   --accent:#205b9c;--light:#518bc4;--shade:#bcdfe5;--spark:#007f7c;
   --surface:linear-gradient(115deg,#fbfeff,#daebfb);
   --metal:linear-gradient(140deg,#e4fdff,#96d7eb 55%,#84afe0);
