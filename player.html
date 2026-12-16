@@ -1131,7 +1131,7 @@ function setupThemes(){
   apply([...options].some(button=>button.dataset.palette===saved)?saved:"ivory");
   options.forEach(button=>button.onclick=()=>{
     apply(button.dataset.palette);
-    try{localStorage.setItem(key,button.dataset.palette)}catch{}
+    if(!$("diagnosis"))try{localStorage.setItem(key,button.dataset.palette)}catch{}
   });
   $("openThemes").onclick=()=>{
     dialog.showModal();
@@ -1144,6 +1144,108 @@ function setupThemes(){
     if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
   };
 }
+// Opt-in, session-only visual comparison on the affected device.
+function diagnoseHeader(){
+  const glass="-webkit-backdrop-filter:none!important;backdrop-filter:none!important";
+  const tests=[
+    ["弹窗毛玻璃",`dialog{${glass}}dialog::backdrop{${glass}}`],
+    ["搜索框毛玻璃",`.search{${glass}}`],
+    ["滤镜和光晕","*,*::before,*::after{filter:none!important}.halo{display:none!important}"],
+    ["动画与过渡","*,*::before,*::after{animation:none!important;transition:none!important}"],
+    ["唱片合成",".record,.record::before,.record::after{transform:none!important;rotate:none!important;mask-image:none!important;mix-blend-mode:normal!important}.cover,.picture{isolation:auto!important}"],
+    ["阴影","*,*::before,*::after{text-shadow:none!important;box-shadow:none!important}"],
+    ["背景层","body::before{display:none!important}"],
+    ["页眉渐变",".brand #openThemes{background:none!important;color:var(--ink)!important}.mark path{stroke:var(--ink)!important}"],
+    ["页面高度","body{min-height:100vh!important}.shell{height:auto!important}main{display:flex!important;flex-direction:column-reverse!important}aside{flex:auto!important}#files,#tagGrid{max-height:40vh!important}"]
+  ];
+  const sheet=document.createElement("style");
+  document.head.append(sheet);
+  const panel=document.createElement("div");
+  panel.id="diagnosis";
+  panel.style.cssText="position:fixed;z-index:30;bottom:max(8px,env(safe-area-inset-bottom));left:3%;width:94%;max-width:480px;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--muted);border-radius:12px;font-size:14px";
+  const status=document.createElement("div");
+  status.setAttribute("aria-live","polite");
+  const actions=document.createElement("div");
+  actions.style.cssText="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px";
+  panel.append(status,actions);
+  document.body.append(panel);
+  function button(label,action){
+    const b=document.createElement("button");
+    b.textContent=label;
+    b.style.cssText="background:var(--wash);padding:8px;border-radius:6px;min-height:40px";
+    b.onclick=action;
+    actions.append(b);
+    return b;
+  }
+  function display(group,message){
+    sheet.disabled=false;
+    sheet.textContent=group.map(test=>test[1]).join("\n");
+    status.textContent=message;
+    actions.replaceChildren();
+  }
+  function cleanup(){
+    sheet.remove();
+    panel.remove();
+    window.removeEventListener("hashchange",leave);
+  }
+  function leave(){
+    if(location.hash!=="#debug=1")cleanup();
+  }
+  window.addEventListener("hashchange",leave);
+  function exitButton(){
+    button("退出",()=>{
+      cleanup();
+      history.replaceState(null,"",location.pathname+location.search);
+    });
+  }
+  function navigation(){
+    button("重测",baseline);
+    exitButton();
+  }
+  function result(message){
+    display([],message);
+    navigation();
+  }
+  function compare(group,clear,blurry){
+    const names=group.map(t=>t[0]).join("、");
+    display(group,"已关闭"+names+"。看左上角，等画面稳定后选择。");
+    button("清晰",clear);
+    button("仍模糊",blurry);
+    const hold=button("按住看原样",()=>{});
+    hold.style.cssText+=";touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none";
+    hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);sheet.disabled=true};
+    hold.onlostpointercapture=()=>{sheet.disabled=false};
+    navigation();
+  }
+  function split(group,confirmed=false){
+    if(group.length===1){
+      const name=group[0][0];
+      const finish=()=>result("疑似与「"+name+"」有关。已恢复原样，请确认模糊是否重现。");
+      if(confirmed)return finish();
+      compare(group,finish,
+        ()=>result("单项未复现，可能需要多项共同触发。"));
+      return;
+    }
+    const mid=Math.ceil(group.length/2);
+    const left=group.slice(0,mid),right=group.slice(mid);
+    compare(left,()=>split(left,true),()=>split(right));
+  }
+  function baseline(){
+    display([],"原样对照 · 请看左上角的图标和夜音。");
+    button("开始排查",()=>{
+      const first=tests.slice(0,2),rest=tests.slice(2);
+      compare(first,()=>split(first),()=>compare(rest,()=>split(rest),
+        ()=>result("两组均无改善。请保留状态栏和地址栏截图，继续对比。")));
+    });
+    exitButton();
+  }
+  baseline();
+}
+function checkDiagnosis(){
+  if(location.hash==="#debug=1" && !$("diagnosis"))diagnoseHeader();
+}
+window.addEventListener("hashchange",checkDiagnosis);
 setupThemes();
+checkDiagnosis();
 refresh();
 </script></body></html>
