@@ -48,8 +48,8 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   --metal:linear-gradient(122deg,#88a9d3,#f4fcff 32%,#9bc6f5 63%,#e5f3ff);
   --surface:linear-gradient(112deg,#203a60,#101d35 52%,#132945);
 }
-:root[data-palette=eclipse] body::before{
-  background:radial-gradient(ellipse at 75% 8%,#336bca55,transparent 57%),
+:root[data-palette=eclipse] body{
+  --page-art:radial-gradient(ellipse at 75% 8%,#336bca55,transparent 57%),
     radial-gradient(ellipse at 5% 70%,#11658536,transparent 49%);
 }
 :root[data-palette=eclipse] .record::after{
@@ -61,8 +61,8 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   --accent:#ffda91;--light:#e6943c;--shade:#79331d;--depth:0 24px 55px #000a;
   --surface:linear-gradient(125deg,#53311b,var(--panel) 38%,#21140f 80%,#432616);
 }
-:root[data-palette=gilded] body::before{
-  background:radial-gradient(ellipse at 72% 6%,#df842d44,transparent 58%),
+:root[data-palette=gilded] body{
+  --page-art:radial-gradient(ellipse at 72% 6%,#df842d44,transparent 58%),
     radial-gradient(ellipse at 4% 62%,#982e2440,transparent 52%);
 }
 :root:is([data-palette=eclipse],[data-palette=gilded]) aside{
@@ -81,7 +81,10 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
 :root{color-scheme:dark;--mono:"IBM Plex Mono",Consolas,monospace;transition:--light 2s,--accent 1.6s}
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse at 69% 30%,color-mix(in srgb,var(--light) 23%,transparent),transparent 55%),
+  background-image:var(--page-art);
+}
+body{
+  --page-art:radial-gradient(ellipse at 69% 30%,color-mix(in srgb,var(--light) 23%,transparent),transparent 55%),
     radial-gradient(ellipse at 15% 5%,color-mix(in srgb,var(--shade) 58%,transparent),transparent 52%);
 }
 body,button,aside,.controls,.screen,dialog,select,.mark{
@@ -251,6 +254,14 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 .preview::after{background:radial-gradient(circle,var(--shade) 24%,transparent 25%),repeating-conic-gradient(var(--bg),var(--light) 38deg,var(--panel) 63deg,var(--bg) 180deg);clip-path:inset(0 round 5px)}
 @media(max-width:760px){
   .top{min-height:65px;margin-bottom:6px}
+  /* WebKit samples an opaque sticky header to fill the iOS status bar.
+     Align the artwork with the page while keeping a solid background-color. */
+  .ios-home .top{
+    position:sticky;top:0;margin-inline:-13px;padding-inline:13px;
+    background-color:var(--bg);background-image:var(--page-art);
+    background-size:100% 100dvh;
+    @media(prefers-reduced-motion:no-preference){transition:background-color .4s}
+  }
   .controls{gap:5px;padding:5px 7px}
   .time{font-size:10px}
   .controls .speed{padding:2px;font-size:12px}
@@ -295,8 +306,8 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
   --metal:linear-gradient(142deg,#fff,#cfc3ff 42%,#90dcf5);
   --rim:inset 0 1px #dcd6ff52,0 0 40px #7966ed26,var(--depth);
 }
-:root[data-palette=aurora] body::before{
-  background:radial-gradient(ellipse at 84% 4%,#9260ff45,transparent 54%),
+:root[data-palette=aurora] body{
+  --page-art:radial-gradient(ellipse at 84% 4%,#9260ff45,transparent 54%),
     radial-gradient(ellipse at 27% 68%,#16afcb26,transparent 50%),
     linear-gradient(125deg,transparent 24%,#6055c026 46%,transparent 68%);
 }
@@ -429,6 +440,7 @@ const audio=document.createElement("audio");
 audio.preload="metadata";
 picture.after(audio);
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(ios && navigator.standalone)document.documentElement.classList.add("ios-home");
 let media=ios && document.hidden?audio:picture;
 let wantsPlayback=false, playRequest=0;
 // One recovery budget per foreground handoff. Keep the original listening session.
