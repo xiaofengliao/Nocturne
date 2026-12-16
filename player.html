@@ -1121,8 +1121,23 @@ function setupThemes(){
   picture.addEventListener("loadeddata",()=>sample(true));
   picture.addEventListener("timeupdate",()=>sample());
 
+  // A painted fixed layer keeps the iPhone Home Screen header sharp.
+  // Give iOS the opaque palette color separately for the status bar.
+  const homeScreen=navigator.standalone && /iPhone/.test(navigator.userAgent);
+  const themeColor=homeScreen && document.createElement("meta");
+  if(homeScreen){
+    themeColor.name="theme-color";
+    const tint=document.createElement("div");
+    tint.setAttribute("aria-hidden","true");
+    tint.style.cssText="position:fixed;inset:0;z-index:31;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 1.18%,transparent) 54px,transparent 54px)";
+    document.body.append(tint);
+  }
   function apply(name){
     root.dataset.palette=name;
+    if(themeColor){
+      themeColor.content=getComputedStyle(root).getPropertyValue("--bg").trim();
+      if(!themeColor.isConnected)document.head.append(themeColor);
+    }
     options.forEach(button=>button.setAttribute("aria-pressed",button.dataset.palette===name));
     sample(true);
   }
@@ -1145,13 +1160,5 @@ function setupThemes(){
   };
 }
 setupThemes();
-// In iPhone Home Screen mode a painted fixed layer cleared the header haze.
-// A fully transparent layer did not. Keep the tested 3/255 alpha and height.
-if(navigator.standalone && /iPhone/.test(navigator.userAgent)){
-  const tint=document.createElement("div");
-  tint.setAttribute("aria-hidden","true");
-  tint.style.cssText="position:fixed;inset:0;z-index:31;pointer-events:none;background:linear-gradient(#00000003 54px,transparent 54px)";
-  document.body.append(tint);
-}
 refresh();
 </script></body></html>
