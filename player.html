@@ -1185,6 +1185,7 @@ function diagnoseHeader(){
   }
   function cleanup(){
     probe.remove();
+    layer.remove();
     sheet.remove();
     panel.remove();
     window.removeEventListener("hashchange",leave);
@@ -1244,6 +1245,30 @@ function diagnoseHeader(){
     target.append(label);
     probe.append(target);
   }
+  // Keep the panel unchanged while varying only the fixed layer above it.
+  const layer=probe.cloneNode(true);
+  function layerTest(){
+    display([],"观察原来的夜音和播放器。依次切换，记下变清晰的编号。");
+    const variants=["无覆盖","透明空层","顶部微色","仅中间块","顶部细线","原双块"];
+    const [upper,middle]=layer.children;
+    function select(index){
+      upper.style.display=index<4?"none":"flex";
+      middle.style.display=index!==3 && index!==5?"none":"flex";
+      upper.style.height=index===4?"1px":"54px";
+      upper.firstElementChild.hidden=index===4;
+      layer.style.background=index===2?"linear-gradient(#00000003 54px,transparent 54px)":"none";
+      if(!index)layer.remove();
+      else if(!layer.isConnected)document.body.append(layer);
+      choices.forEach((b,i)=>{
+        b.setAttribute("aria-pressed",i===index);
+        b.style.outline=i===index?"2px solid var(--accent)":"none";
+      });
+    }
+    const choices=variants.map((label,i)=>button(i+" "+label,()=>select(i)));
+    button("返回",baseline);
+    exitButton();
+    select(0);
+  }
   function standaloneTest(dark=false,locked=false){
     const mode=navigator.standalone||matchMedia("(display-mode: standalone)").matches?"独立窗口":"浏览器";
     const rules=[];
@@ -1258,7 +1283,9 @@ function diagnoseHeader(){
   }
   function baseline(){
     probe.remove();
+    layer.remove();
     display([],"原样对照 · 请看左上角的图标和夜音。");
+    button("覆盖层排查",layerTest);
     button("主屏幕对照",()=>standaloneTest());
     button("开始排查",()=>{
       const first=tests.slice(0,2),rest=tests.slice(2);
