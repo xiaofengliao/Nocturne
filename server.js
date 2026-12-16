@@ -22,6 +22,7 @@ function createPlayer(config, request = fetch) {
       || !config.appId || !config.appSecret) throw Error("请填写应用凭证、带 table 参数的多维表格链接和附件列名");
   let token, validUntil = 0, catalog = new Map();
   const html = fs.readFileSync(here("player.html"));
+  const touchIcon = fs.readFileSync(here("apple-touch-icon.png"));
   async function call(action, endpoint, options = {}) {
     const response = await request(api + endpoint, { ...options, redirect:"error", signal:AbortSignal.timeout(20000) });
     const data = await response.json();
@@ -162,6 +163,9 @@ function createPlayer(config, request = fetch) {
         if(req.headers["content-type"]?.split(";")[0]!=="application/json")return res.writeHead(415).end();
         const result=await change(req,catalog.get(route[2]),route[1]);
         return res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(result));
+      }
+      if (req.url === "/videos/apple-touch-icon.png" && (req.method === "GET" || req.method === "HEAD")) {
+        return res.writeHead(200,{"Content-Type":"image/png","Content-Length":touchIcon.length}).end(touchIcon);
       }
       if(req.method!=="GET")return res.writeHead(405).end();
       if (req.url === "/videos/") return res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"}).end(html);
