@@ -34,7 +34,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
 @property --light { syntax:"<color>"; inherits:true; initial-value:#adb5c6 }
 @property --accent { syntax:"<color>"; inherits:true; initial-value:#e1e5eb }
 :root,[data-palette]{
-  --bg:#090a0c;--panel:#191b1e;--ink:#f5f5f5;--muted:#acb0b9;
+  --bg:#090a0c;--header-sample:#19191c;--panel:#191b1e;--ink:#f5f5f5;--muted:#acb0b9;
   --accent:#e1e5eb;--light:#adb5c6;--shade:#343840;--depth:0 18px 42px #0007;
   --line:color-mix(in srgb,var(--accent) 14%,transparent);
   --wash:color-mix(in srgb,var(--accent) 11%,transparent);
@@ -43,7 +43,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   --metal:linear-gradient(118deg,#a8adb6,#f7fafc 33%,#c7cbd0 61%,#f2f4f8 92%);
 }
 [data-palette=eclipse]{
-  --bg:#050b17;--panel:#101e35;--ink:#f0f6ff;--muted:#a5bada;
+  --bg:#050b17;--header-sample:#0e1d39;--panel:#101e35;--ink:#f0f6ff;--muted:#a5bada;
   --accent:#a9daff;--light:#609fff;--shade:#214990;
   --metal:linear-gradient(122deg,#88a9d3,#f4fcff 32%,#9bc6f5 63%,#e5f3ff);
   --surface:linear-gradient(112deg,#203a60,#101d35 52%,#132945);
@@ -57,7 +57,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   box-shadow:0 0 0 4px #080f1e,0 0 22px #6aaeff66;
 }
 [data-palette=gilded]{
-  --bg:#140c0a;--panel:#2b1b14;--ink:#fff1db;--muted:#d4b79a;
+  --bg:#140c0a;--header-sample:#362010;--panel:#2b1b14;--ink:#fff1db;--muted:#d4b79a;
   --accent:#ffda91;--light:#e6943c;--shade:#79331d;--depth:0 24px 55px #000a;
   --surface:linear-gradient(125deg,#53311b,var(--panel) 38%,#21140f 80%,#432616);
 }
@@ -69,7 +69,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   background:linear-gradient(155deg,var(--wash),transparent 65%);
 }
 [data-palette=aurora]{
-  --bg:#090b19;--panel:#191c35;--ink:#f1efff;--muted:#b1b5d5;
+  --bg:#090b19;--header-sample:#1a1636;--panel:#191c35;--ink:#f1efff;--muted:#b1b5d5;
   --accent:#cdc1ff;--light:#9676ff;--shade:#185b73;--depth:0 15px 60px #41319438;
   --surface:linear-gradient(145deg,#38345bbe,#191d37dd 55%,#102433ad);
 }
@@ -254,19 +254,14 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 .preview::after{background:radial-gradient(circle,var(--shade) 24%,transparent 25%),repeating-conic-gradient(var(--bg),var(--light) 38deg,var(--panel) 63deg,var(--bg) 180deg);clip-path:inset(0 round 5px)}
 @media(max-width:760px){
   .top{min-height:65px;margin-bottom:6px}
-  /* WebKit samples an opaque sticky header to fill the iOS status bar.
-     Align the artwork with the page while keeping a solid background-color. */
+  /* WebKit reads the sticky header's solid color. Blend the sampled top
+     center with the base, but keep the artwork on its original background. */
   .ios-home .top{
     position:sticky;top:0;margin-inline:-13px;padding-inline:13px;
-    background-color:var(--bg);background-image:var(--page-art);
+    background-color:color-mix(in srgb,var(--header-sample) 70%,var(--bg));
+    background-image:var(--page-art),linear-gradient(var(--bg),var(--bg));
     background-size:100% 100dvh;
     @media(prefers-reduced-motion:no-preference){transition:background-color .4s}
-  }
-  /* Match the rendered top edge for WebKit, keeping the original base
-     beneath the translucent artwork so the header isn't tinted twice. */
-  .ios-home:is([data-palette=ivory],[data-palette=mist]) .top{
-    background-color:var(--status-bg);
-    background-image:var(--page-art),linear-gradient(var(--bg),var(--bg));
   }
   .controls{gap:5px;padding:5px 7px}
   .time{font-size:10px}
@@ -356,13 +351,13 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 }
 /* Daylight palettes */
 [data-palette=ivory]{
-  --bg:#faf5eb;--status-bg:#f3e1d2;--panel:#fffaf3;--ink:#392923;--muted:#765e52;
+  --bg:#faf5eb;--header-sample:#f3e1d2;--panel:#fffaf3;--ink:#392923;--muted:#765e52;
   --accent:#983f28;--light:#c47652;--shade:#eecbb2;--spark:#b43c28;
   --surface:linear-gradient(115deg,#fffaf3,#f4e4d2);
   --metal:linear-gradient(140deg,#fff3d2,#efad7a 65%,#d78758);
 }
 [data-palette=mist]{
-  --bg:#eef6fc;--status-bg:#d5e8f2;--panel:#f9fcff;--ink:#152e46;--muted:#506780;
+  --bg:#eef6fc;--header-sample:#d5e8f2;--panel:#f9fcff;--ink:#152e46;--muted:#506780;
   --accent:#205b9c;--light:#518bc4;--shade:#bcdfe5;--spark:#007f7c;
   --surface:linear-gradient(115deg,#fbfeff,#daebfb);
   --metal:linear-gradient(140deg,#e4fdff,#96d7eb 55%,#84afe0);
