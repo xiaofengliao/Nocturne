@@ -1131,7 +1131,7 @@ function setupThemes(){
   apply([...options].some(button=>button.dataset.palette===saved)?saved:"ivory");
   options.forEach(button=>button.onclick=()=>{
     apply(button.dataset.palette);
-    if(!$("diagnosis"))try{localStorage.setItem(key,button.dataset.palette)}catch{}
+    try{localStorage.setItem(key,button.dataset.palette)}catch{}
   });
   $("openThemes").onclick=()=>{
     dialog.showModal();
@@ -1144,163 +1144,14 @@ function setupThemes(){
     if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
   };
 }
-// Opt-in, session-only visual comparison on the affected device.
-function diagnoseHeader(){
-  const glass="-webkit-backdrop-filter:none!important;backdrop-filter:none!important";
-  const tests=[
-    ["弹窗毛玻璃",`dialog{${glass}}dialog::backdrop{${glass}}`],
-    ["搜索框毛玻璃",`.search{${glass}}`],
-    ["滤镜和光晕","*,*::before,*::after{filter:none!important}.halo{display:none!important}"],
-    ["动画与过渡","*,*::before,*::after{animation:none!important;transition:none!important}"],
-    ["唱片合成",".record,.record::before,.record::after{transform:none!important;rotate:none!important;mask-image:none!important;mix-blend-mode:normal!important}.cover,.picture{isolation:auto!important}"],
-    ["阴影","*,*::before,*::after{text-shadow:none!important;box-shadow:none!important}"],
-    ["背景层","body::before{display:none!important}"],
-    ["页眉渐变",".brand #openThemes{background:none!important;color:var(--ink)!important}.mark path{stroke:var(--ink)!important}"],
-    ["页面高度","body{min-height:100vh!important}.shell{height:auto!important}main{display:flex!important;flex-direction:column-reverse!important}aside{flex:auto!important}#files,#tagGrid{max-height:40vh!important}"]
-  ];
-  const sheet=document.createElement("style");
-  document.head.append(sheet);
-  const panel=document.createElement("div");
-  panel.id="diagnosis";
-  panel.style.cssText="position:fixed;z-index:30;bottom:max(8px,env(safe-area-inset-bottom));left:3%;width:94%;max-width:480px;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--muted);border-radius:12px;font-size:14px";
-  const status=document.createElement("div");
-  status.setAttribute("aria-live","polite");
-  const actions=document.createElement("div");
-  actions.style.cssText="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px";
-  panel.append(status,actions);
-  document.body.append(panel);
-  function button(label,action){
-    const b=document.createElement("button");
-    b.textContent=label;
-    b.style.cssText="background:var(--wash);padding:8px;border-radius:6px;min-height:40px";
-    b.onclick=action;
-    actions.append(b);
-    return b;
-  }
-  function display(group,message){
-    sheet.disabled=false;
-    sheet.textContent=group.map(test=>test[1]).join("\n");
-    status.textContent=message;
-    actions.replaceChildren();
-  }
-  function cleanup(){
-    probe.remove();
-    layer.remove();
-    sheet.remove();
-    panel.remove();
-    window.removeEventListener("hashchange",leave);
-  }
-  function leave(){
-    if(location.hash!=="#debug=1")cleanup();
-  }
-  window.addEventListener("hashchange",leave);
-  function exitButton(){
-    button("退出",()=>{
-      cleanup();
-      history.replaceState(null,"",location.pathname+location.search);
-    });
-  }
-  function navigation(){
-    button("重测",baseline);
-    exitButton();
-  }
-  function result(message){
-    display([],message);
-    navigation();
-  }
-  function compare(group,clear,blurry){
-    const names=group.map(t=>t[0]).join("、");
-    display(group,"已关闭"+names+"。看左上角，等画面稳定后选择。");
-    button("清晰",clear);
-    button("仍模糊",blurry);
-    const hold=button("按住看原样",()=>{});
-    hold.style.cssText+=";touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none";
-    hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);sheet.disabled=true};
-    hold.onlostpointercapture=()=>{sheet.disabled=false};
-    navigation();
-  }
-  function split(group,confirmed=false){
-    if(group.length===1){
-      const name=group[0][0];
-      const finish=()=>result("疑似与「"+name+"」有关。已恢复原样，请确认模糊是否重现。");
-      if(confirmed)return finish();
-      compare(group,finish,
-        ()=>result("单项未复现，可能需要多项共同触发。"));
-      return;
-    }
-    const mid=Math.ceil(group.length/2);
-    const left=group.slice(0,mid),right=group.slice(mid);
-    compare(left,()=>split(left,true),()=>split(right));
-  }
-  // Use identical opaque targets outside the player at two viewport heights.
-  const probe=document.createElement("div");
-  probe.setAttribute("aria-hidden","true");
-  probe.style.cssText="position:fixed;inset:0;z-index:31;pointer-events:none";
-  for(const top of [0,140]){
-    const target=document.createElement("div");
-    target.style.cssText="position:absolute;left:0;width:160px;top:"+top+"px;height:54px;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 4px);display:flex;align-items:center";
-    const label=document.createElement("span");
-    label.style.cssText="margin-left:18px;background:white;color:black;padding:0 6px;font:bold 21px/36px system-ui";
-    label.textContent="夜音 Aa";
-    target.append(label);
-    probe.append(target);
-  }
-  // Keep the panel unchanged while varying only the fixed layer above it.
-  const layer=probe.cloneNode(true);
-  function layerTest(){
-    display([],"观察原来的夜音和播放器。依次切换，记下变清晰的编号。");
-    const variants=["无覆盖","透明空层","顶部微色","仅中间块","顶部细线","原双块"];
-    const [upper,middle]=layer.children;
-    function select(index){
-      upper.style.display=index<4?"none":"flex";
-      middle.style.display=index!==3 && index!==5?"none":"flex";
-      upper.style.height=index===4?"1px":"54px";
-      upper.firstElementChild.hidden=index===4;
-      layer.style.background=index===2?"linear-gradient(#00000003 54px,transparent 54px)":"none";
-      if(!index)layer.remove();
-      else if(!layer.isConnected)document.body.append(layer);
-      choices.forEach((b,i)=>{
-        b.setAttribute("aria-pressed",i===index);
-        b.style.outline=i===index?"2px solid var(--accent)":"none";
-      });
-    }
-    const choices=variants.map((label,i)=>button(i+" "+label,()=>select(i)));
-    button("返回",baseline);
-    exitButton();
-    select(0);
-  }
-  function standaloneTest(dark=false,locked=false){
-    const mode=navigator.standalone||matchMedia("(display-mode: standalone)").matches?"独立窗口":"浏览器";
-    const rules=[];
-    if(dark)rules.push(["","html:root,body{color-scheme:dark!important;background:#101418!important}body::before{display:none!important}"]);
-    if(locked)rules.push(["","html:root,body{height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}body{position:fixed!important;inset:0}"]);
-    display(rules,mode+" · "+(dark?"深色背景":"原背景")+" · "+(locked?"锁定滚动":"原滚动")+"。比较上下两条细线和文字，记录哪种组合只有上条发雾。");
-    if(!probe.isConnected)document.body.append(probe);
-    button(dark?"恢复背景":"深色背景",()=>standaloneTest(!dark,locked));
-    button(locked?"恢复滚动":"锁定滚动",()=>standaloneTest(dark,!locked));
-    button("返回",baseline);
-    exitButton();
-  }
-  function baseline(){
-    probe.remove();
-    layer.remove();
-    display([],"原样对照 · 请看左上角的图标和夜音。");
-    button("覆盖层排查",layerTest);
-    button("主屏幕对照",()=>standaloneTest());
-    button("开始排查",()=>{
-      const first=tests.slice(0,2),rest=tests.slice(2);
-      compare(first,()=>split(first),()=>compare(rest,()=>split(rest),
-        ()=>result("两组均无改善。请保留状态栏和地址栏截图，继续对比。")));
-    });
-    exitButton();
-  }
-  baseline();
-}
-function checkDiagnosis(){
-  if(location.hash==="#debug=1" && !$("diagnosis"))diagnoseHeader();
-}
-window.addEventListener("hashchange",checkDiagnosis);
 setupThemes();
-checkDiagnosis();
+// In iPhone Home Screen mode a painted fixed layer cleared the header haze.
+// A fully transparent layer did not. Keep the tested 3/255 alpha and height.
+if(navigator.standalone && /iPhone/.test(navigator.userAgent)){
+  const tint=document.createElement("div");
+  tint.setAttribute("aria-hidden","true");
+  tint.style.cssText="position:fixed;inset:0;z-index:31;pointer-events:none;background:linear-gradient(#00000003 54px,transparent 54px)";
+  document.body.append(tint);
+}
 refresh();
 </script></body></html>
