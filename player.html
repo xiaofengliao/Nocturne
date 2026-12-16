@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="color-scheme" content="dark"><title>夜音 · 视频播放器</title>
+<meta name="color-scheme" content="dark light"><title>夜音 · 视频播放器</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.5 "Inter","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);min-height:100vh}
 button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none}button:disabled,input:disabled,select:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:hover:not(:disabled){background:#ffffff12}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
@@ -24,7 +24,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   .controls .seek { min-width:0; }
   .tags form { min-width:0; }
 }
-.heat[data-level="星星"]{color:#ffcf73}.heat[data-level="月亮"]{color:#b6aeff}.heat[data-level="太阳"]{color:#ffad65}.heat[data-level="皇冠"]{color:#f0c065}
+.heat[data-level]{color:var(--gold,#ffbf68)}
 #filterBar{display:flex;align-items:center;justify-content:space-between;margin:0 5px 9px;color:var(--muted);font-size:12px}#clearFilter{color:var(--accent);padding:5px 8px}.search input::-webkit-search-cancel-button{display:none}
 .tabs{display:flex;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:11px;flex:1}.tabs button{flex:1;padding:7px 2px;border-radius:8px;font-size:13px;white-space:nowrap;color:var(--muted)}.tabs button[aria-pressed=true]{background:var(--wash);color:var(--accent)}aside .row{gap:5px}.tagGrid{display:flex;gap:8px;flex-wrap:wrap;padding:4px}.tagGrid button,#backTags{border:1px solid var(--line);border-radius:9px;padding:7px 10px;color:var(--ink)}.tagGrid small{font:11px var(--mono);color:var(--muted);margin-left:6px}#context{display:flex;align-items:center;gap:8px;margin:2px 5px 12px;color:var(--muted);font-size:13px}#backTags{color:var(--accent);padding:3px 7px}
 .screen.expanded{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:black}.screen.expanded .picture{flex:1;min-height:0;aspect-ratio:auto}.screen.expanded .screen-play{display:inline-grid}
@@ -78,7 +78,7 @@ nav{max-height:min(65vh,725px);overflow:auto;scrollbar-width:thin;scrollbar-colo
   --accent:color-mix(in srgb,var(--light),white 64%);
   --shade:color-mix(in srgb,var(--light),#08090e 74%);
 }
-:root{--mono:"IBM Plex Mono",Consolas,monospace;transition:--light 2s,--accent 1.6s}
+:root{color-scheme:dark;--mono:"IBM Plex Mono",Consolas,monospace;transition:--light 2s,--accent 1.6s}
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at 69% 30%,color-mix(in srgb,var(--light) 23%,transparent),transparent 55%),
@@ -97,8 +97,8 @@ button:active:not(:disabled):not(.track){transform:translateY(1px) scale(.98)}
 .mark,.primary{box-shadow:inset 0 1px #fff9,inset 0 -2px #0002,0 5px 18px var(--wash)}
 .hero:hover:not(:disabled),.primary:hover:not(:disabled){background:var(--metal);filter:brightness(1.13)}
 
-.screen{box-shadow:var(--rim)}
-.screen{border-color:color-mix(in srgb,var(--accent) 24%,transparent)}
+.screen{box-shadow:var(--depth)}
+.screen{border-color:color-mix(in srgb,var(--accent) 12%,transparent)}
 .controls{border-top:1px solid var(--line)}
 .track:active{filter:brightness(1.12)}
 .meta h2{font-weight:550;letter-spacing:.025em}
@@ -125,7 +125,7 @@ dialog[open]{animation:rise .22s ease-out}
 .palettes [aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--wash)}
 .palettes [aria-pressed=true]::after{
   content:"✓";position:absolute;top:11px;right:11px;width:21px;line-height:21px;text-align:center;
-  background:var(--accent);color:#101014;border-radius:50%;font-size:14px;
+  background:var(--accent);color:var(--check,#101014);border-radius:50%;font-size:14px;
 }
 .palettes small{font:12px Georgia,serif;letter-spacing:.04em;color:var(--muted);margin-left:6px}
 .preview{
@@ -163,16 +163,13 @@ dialog[open]{animation:rise .22s ease-out}
 
 aside{
   background:transparent;box-shadow:none;
-  border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 10%,transparent);
   padding:10px clamp(8px,1vw,14px) 12px;
 }
 aside .row{margin:0 0 14px}
 .tabs{position:relative;background:none;border:none;padding:0;gap:0}
 .tabs button{font-size:14px;padding:10px 0}
-.tabs button[aria-pressed=true]{background:none;color:var(--ink);font-weight:600}
-.tabs::after{content:"";position:absolute;bottom:0;left:0;width:33.333%;height:2px;background:linear-gradient(90deg,transparent 20%,var(--accent) 20% 80%,transparent 80%);transition:transform .28s ease}
-.tabs:has([data-view=rank][aria-pressed=true])::after{transform:translateX(100%)}
-.tabs:has([data-view=tags][aria-pressed=true])::after{transform:translateX(200%)}
+.tabs button[aria-pressed=true]{background:none;color:var(--accent);font-weight:600}
 .search{margin:0 0 12px;background:#0003;box-shadow:inset 0 2px 6px #0004,0 1px #ffffff0a;border-color:#ffffff0b;font-size:14px}
 .search input::placeholder{color:var(--muted);opacity:.8}
 nav{scrollbar-color:transparent transparent;scrollbar-gutter:stable}
@@ -227,7 +224,7 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
 .controls input[type=range]{
   appearance:none;margin:0;height:32px;cursor:pointer;--rail:3px;
   background:linear-gradient(90deg,var(--light),var(--accent)) left center/var(--fill,0%) var(--rail) no-repeat,
-    linear-gradient(#ffffff30,#ffffff30) center/100% var(--rail) no-repeat;
+    linear-gradient(var(--track,#ffffff30),var(--track,#ffffff30)) center/100% var(--rail) no-repeat;
 }
 #volume{--fill:100%}
 .controls input:is(:hover,:focus-visible,:active){--rail:4px}
@@ -265,7 +262,7 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
   aside .row{margin-bottom:9px}
 }
 @media(prefers-reduced-motion:reduce){
-  .record::before,.tabs::after,.playing .index path{animation:none;transition:none;rotate:none}
+  .record::before,.playing .index path{animation:none;transition:none;rotate:none}
 }
 /* Each corner reflects the nearest video edges, outside the clipped screen. */
 .stage{position:relative}
@@ -340,7 +337,56 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
   #files:empty,#tagGrid:empty{display:none}
   #tagGrid{align-content:flex-start}
 }
+/* Daylight palettes */
+[data-palette=ivory]{
+  --bg:#faf5eb;--panel:#fffaf3;--ink:#392923;--muted:#765e52;
+  --accent:#983f28;--light:#c47652;--shade:#eecbb2;--spark:#b43c28;
+  --surface:linear-gradient(115deg,#fffaf3,#f4e4d2);
+  --metal:linear-gradient(140deg,#fff3d2,#efad7a 65%,#d78758);
+}
+[data-palette=mist]{
+  --bg:#eef6fc;--panel:#f9fcff;--ink:#152e46;--muted:#506780;
+  --accent:#205b9c;--light:#518bc4;--shade:#bcdfe5;--spark:#007f7c;
+  --surface:linear-gradient(115deg,#fbfeff,#daebfb);
+  --metal:linear-gradient(140deg,#e4fdff,#96d7eb 55%,#84afe0);
+}
+:is([data-palette=ivory],[data-palette=mist]){
+  color-scheme:light;--check:white;--gold:#a86400;--depth:0 12px 36px #26354f19;
+}
+:root:is([data-palette=ivory],[data-palette=mist]){
+  --track:#23334430;
+  .brand{--spark:inherit}
+  .screen{background:var(--panel)}
+  .search{background:#ffffff70;border-color:var(--line);box-shadow:inset 0 1px 4px #00000008}
+  .search input::placeholder{opacity:1}
+  .record::before{opacity:.32}
+  .primary,.hero{box-shadow:inset 0 1px white,0 2px 0 var(--light),0 5px 12px var(--wash)}
+  #themes,#storyDialog{background:var(--panel);box-shadow:var(--depth)}
+  dialog::backdrop{background:#14223755}
+  .tags form small{color:#a12b23}
+  button:not(.primary,.hero,.palettes button,#openThemes):hover:enabled{background:var(--wash)}
+}
+.heat[data-level="皇冠"] svg{width:24px;height:24px;stroke:none;filter:drop-shadow(0 2px 3px #b9771938)}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <linearGradient id="royalGold" x2="0" y2="1">
+      <stop stop-color="#fff4b2"/><stop offset=".48" stop-color="#ffca49"/>
+      <stop offset="1" stop-color="#ce750c"/>
+    </linearGradient>
+    <symbol id="crown" viewBox="0 0 32 32">
+      <g fill="url(#royalGold)" stroke="#bc7518" stroke-width=".8" stroke-linejoin="round">
+        <path d="M3 10l7 5 6-10 6 10 7-5-3 13H6Z"/>
+        <rect x="6" y="24" width="20" height="3.5" rx="1.5"/>
+        <circle cx="3" cy="9" r="2"/><circle cx="16" cy="4" r="2.4"/><circle cx="29" cy="9" r="2"/>
+      </g>
+      <path fill="#ac560a" d="m4 12 6 4-3 5zm24 0-6 4 3 5z"/>
+      <path fill="#c22b4b" stroke="#fff2ad" stroke-width="1.2" d="m16 11 3.5 5-3.5 5-3.5-5Z"/>
+      <path fill="#ff9e9d" d="m16 12-2.5 4H16Z"/>
+      <path stroke="#fff4b2" stroke-width="1.3" d="M8 25h16"/>
+    </symbol>
+  </defs>
+</svg>
 <div class="shell"><header class="top"><div class="brand"><span class="mark" aria-hidden="true">
   <svg viewBox="0 0 24 24">
     <linearGradient id="waveColor" gradientUnits="userSpaceOnUse" x1="3" y1="6" x2="21" y2="18">
@@ -364,6 +410,8 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
     <button data-palette="gilded"><span class="preview" aria-hidden="true"></span>鎏金<small>Gilded</small></button>
     <button data-palette="aurora"><span class="preview" aria-hidden="true"></span>极光<small>Aurora</small></button>
     <button data-palette="ambient"><span class="preview" aria-hidden="true"></span>流光<small>Ambient</small></button>
+    <button data-palette="ivory"><span class="preview" aria-hidden="true"></span>象牙<small>Ivory</small></button>
+    <button data-palette="mist"><span class="preview" aria-hidden="true"></span>晴雾<small>Mist</small></button>
   </div>
 </dialog>
 <dialog id="storyDialog" aria-labelledby="storyTitle" aria-describedby="storySong">
@@ -505,12 +553,16 @@ document.querySelectorAll("[data-icon]").forEach(n=>icon(n,n.dataset.icon));
 function label(node,text){node.title=text;node.setAttribute("aria-label",text)}
 let items=[],active=-1;
 const mode=$("mode");
-const heatPaths={星星:"m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z",月亮:"M20 15A8 8 0 0 1 9 4a9 9 0 1 0 11 11Z",太阳:"M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",皇冠:"m2 6 5 4 5-7 5 7 5-4-3 12H5ZM6 21h12"};
+const heatPaths={星星:"m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z",月亮:"M20 15A8 8 0 0 1 9 4a9 9 0 1 0 11 11Z",太阳:"M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"};
 Object.assign(paths,heatPaths,{edit:"M4 16 16 4l4 4L8 20l-5 1ZM13 7l4 4"});
 function tier(n){return n>40?"皇冠":n>20?"太阳":n>10?"月亮":n>5?"星星":""}
 function badge(count){
   const level=tier(count),node=document.createElement("span");
-  if(level){node.className="heat";node.dataset.level=level;node.title="近 30 天热度 · "+level;node.setAttribute("aria-label",node.title);icon(node,level)}
+  if(level){
+    node.className="heat";node.dataset.level=level;node.title="近 30 天热度 · "+level;node.setAttribute("aria-label",node.title);
+    if(level==="皇冠")node.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32"><use href="#crown"/></svg>';
+    else icon(node,level);
+  }
   return node;
 }
 async function post(action,id,body){
