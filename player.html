@@ -325,6 +325,11 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
     padding-bottom:calc(10px + max(10px,env(safe-area-inset-bottom)));
   }
   .top{min-height:54px;margin:0;flex:none}
+  /* Keep the brand below Safari's translucent top edge. */
+  @supports (-webkit-touch-callout:none){
+    .shell{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+    html,body{overscroll-behavior-y:none}
+  }
   main{min-height:0;flex:1}
   .deck{flex:none}
   .summary{margin-top:20px;flex-wrap:nowrap}
