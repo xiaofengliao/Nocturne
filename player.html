@@ -2,14 +2,6 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>
-if(navigator.standalone && /iPhone/.test(navigator.userAgent)){
-  document.documentElement.classList.add("iphone-home");
-  document.querySelector('meta[name="viewport"]').content+=", viewport-fit=cover";
-}
-</script>
 <meta name="color-scheme" content="dark light"><title>夜音 · 视频播放器</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.5 "Inter","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);min-height:100vh}
@@ -375,24 +367,6 @@ nav:is(:hover,:focus-within){scrollbar-color:var(--line) transparent}
   button:not(.primary,.hero,.palettes button,#openThemes):hover:enabled{background:var(--wash)}
 }
 .heat[data-level="皇冠"] svg{width:24px;height:24px;stroke:none;filter:drop-shadow(0 2px 3px #b9771938)}
-/* Paint the theme behind the status bar, keeping controls inside the safe area. */
-.iphone-home .shell{
-  padding-top:env(safe-area-inset-top);
-  padding-left:max(13px,env(safe-area-inset-left));
-  padding-right:max(13px,env(safe-area-inset-right));
-}
-.iphone-home body::after{
-  content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 54px);
-  pointer-events:none;z-index:31;
-  background:color-mix(in srgb,var(--bg) 1.18%,transparent);
-}
-/* Translucent iOS status bars use white glyphs even on pale themes. */
-.iphone-home:is([data-palette=ivory],[data-palette=mist]) body::after{
-  background:linear-gradient(to bottom,color-mix(in srgb,var(--ink) 55%,transparent),
-    color-mix(in srgb,var(--ink) 48%,transparent) 55%,transparent)
-    top / 100% env(safe-area-inset-top) no-repeat,
-    color-mix(in srgb,var(--bg) 1.18%,transparent);
-}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
   <defs>
