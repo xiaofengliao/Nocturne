@@ -596,6 +596,35 @@ function configureSession(){
 }
 configureSession();
 const system=navigator.mediaSession;
+// Audio and video share one Media Session. Reconcile it with the active
+// element after a handoff, even if WebKit reports a late pause from the video.
+let lastPositionSync=null;
+function isPlaying(){return !!recovery || (!media.paused && !media.ended)}
+function syncSystemPlayback(periodic=false){
+  if(!system)return;
+  const background=usingBackgroundAudio() && !storyDialog.open;
+  const state=active<0?"none":isPlaying()?"playing":"paused";
+  const now=performance.now();
+  if(periodic && !background)return;
+  if(periodic && system.playbackState===state && lastPositionSync!==null && now-lastPositionSync<2000)return;
+  try{system.playbackState=state}catch{}
+  if(!system.setPositionState)return;
+  const {duration,currentTime,playbackRate}=media;
+  if(!background || active<0 || media.error || !media.readyState ||
+     !Number.isFinite(duration) || duration<=0 || !Number.isFinite(currentTime) ||
+     !Number.isFinite(playbackRate) || playbackRate<=0){
+    // Return position reporting to the native video outside background audio.
+    if(lastPositionSync!==null){
+      try{system.setPositionState()}catch{}
+      lastPositionSync=null;
+    }
+    return;
+  }
+  try{
+    system.setPositionState({duration,playbackRate,position:Math.max(0,Math.min(currentTime,duration))});
+    lastPositionSync=now;
+  }catch{}
+}
 function systemAction(action,handler){try{system.setActionHandler(action,handler)}catch(error){console.warn("系统媒体操作注册失败",action,error.name)}}
 function systemTitle(){
   if(!system||typeof MediaMetadata==="undefined")return;
@@ -829,9 +858,9 @@ function progress(){
   $("elapsed").textContent=clock(t);$("duration").textContent=clock(d);
 }
 function controls(){
-  const playing=!!recovery || (!media.paused&&!media.ended);
+  const playing=isPlaying();
   $("files").classList.toggle("playing",playing);
-  if(system){try{system.playbackState=active<0?"none":playing?"playing":"paused"}catch{}}
+  syncSystemPlayback();
   for(const id of ["play","screenPlay"]){icon($(id),playing?"pause":"play");label($(id),playing?"暂停":"播放")}
 
   const wrap=filtered,position=queue.indexOf(active);
@@ -1000,6 +1029,13 @@ $("screen").addEventListener("fullscreenchange",()=>label($("full"),document.ful
 
 for(const element of [picture,audio]){
   const on=(event,fn)=>element.addEventListener(event,()=>{if(element===media)fn()});
+  if(element===audio && ios){
+    for(const event of ["play","loadedmetadata","durationchange","ratechange","seeked","error"]){
+      on(event,()=>syncSystemPlayback());
+    }
+    // The OS advances the clock between updates. No background timer needed.
+    on("timeupdate",()=>syncSystemPlayback(true));
+  }
   on("loadedmetadata",()=>{
     media.playbackRate=Number($("speed").value);
     if(recovery?.loading && !recovery.waiting){
