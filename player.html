@@ -526,6 +526,29 @@ function usePlayer(next){
   }
   controls();
 }
+function usingBackgroundAudio(){
+  return ios && document.hidden && media===audio;
+}
+// Never restart on a bare pause or device change: headphones may be off.
+function resumeBackgroundAudio(){
+  if(!usingBackgroundAudio() || active<0 || storyDialog.open || !audio.paused)return;
+  const request=++playRequest;
+  const eligible=()=>request===playRequest && usingBackgroundAudio() && wantsPlayback &&
+    !storyDialog.open && !audio.error && navigator.audioSession?.state!=="interrupted";
+  async function attempt(retries){
+    if(!eligible() || !audio.paused)return;
+    try{await audio.play()}catch(error){
+      if(!eligible() || !audio.paused || audio.ended)return;
+      if(retries && ["AbortError","NotAllowedError","InvalidStateError"].includes(error.name)){
+        // The audio route can still be changing when iOS reports the end.
+        setTimeout(()=>attempt(retries-1),retries===2?350:1000);
+        return;
+      }
+      controls();
+    }
+  }
+  attempt(2);
+}
 if(ios){
   const followVisibility=()=>{
     const next=document.hidden?audio:picture;
@@ -535,12 +558,34 @@ if(ios){
   };
   document.addEventListener("visibilitychange",followVisibility);
   window.addEventListener("pageshow",followVisibility);
-  let interrupted=false;
+  let interrupted=false,playingRequest=null,waitingForActive=null;
+  audio.addEventListener("playing",()=>{
+    if(!usingBackgroundAudio() || audio.paused)return;
+    // Native resume can bypass the Media Session play handler.
+    wantsPlayback=true;
+    playingRequest=playRequest;
+    waitingForActive=null;
+  });
   navigator.audioSession?.addEventListener("statechange",()=>{
-    if(navigator.audioSession.state==="interrupted"){interrupted=true;return}
+    const state=navigator.audioSession.state;
+    if(state==="interrupted"){interrupted=true;waitingForActive=null;return}
+    // A route change can go inactive -> active without an interrupted event.
+    // Allow one reactivation only for an audio request that actually played.
+    if(!interrupted && usingBackgroundAudio()){
+      if(state==="inactive" && playingRequest===playRequest)waitingForActive=playRequest;
+      if(state==="active" && waitingForActive===playRequest){
+        waitingForActive=null;
+        if(wantsPlayback && !audio.ended)resumeBackgroundAudio();
+      }
+      return;
+    }
     if(!interrupted)return;
     interrupted=false;
     if(wantsPlayback && !media.ended){
+      if(usingBackgroundAudio()){
+        resumeBackgroundAudio();
+        return;
+      }
       media.pause();
       start(false,true);
     }
@@ -684,7 +729,7 @@ function finishRound(){
   const ranges=media.played,d=media.duration;
   if(session&&!session.sent&&d>0&&d<30&&ranges.length===1&&ranges.start(0)<0.05&&ranges.end(0)>=d-0.05)report(session);
 }
-let pastTracks=[], forwardTracks=[],queue=[],filtered=false;
+let queue=[],filtered=false;
 let view="all",scope="all",selectedTag="";
 function tagOverview(){return view==="tags" && !selectedTag}
 function openView(nextView,tag=""){
@@ -715,72 +760,24 @@ function rebuildQueue(){
   });
   if(scope==="rank")next.sort((a,b)=>items[b].count-items[a].count || a-b);
   queue=next;
-  const group=JSON.stringify([scope,scope==="tags"?queueTag:"",terms]);
-  if(group!==shuffleGroup){
-    shuffleGroup=group;
-    pastTracks=[];forwardTracks=[];
-    if(mode.value==="shuffle")rememberShuffle(active);
-  }
   $("filterBar").hidden=!filtered;
 
   $("matches").textContent=queue.length+" 首匹配";
 }
-// Ranking changes and catalog refreshes can reorder indices mid-round.
-const libraryGroup=JSON.stringify(["all","",[]]);
-const shuffleKey="nocturne.shuffle.v1";
-let shuffleGroup=libraryGroup;
-const libraryPlayed=new Set();
-try{
-  const saved=JSON.parse(localStorage.getItem(shuffleKey));
-  if(Array.isArray(saved))for(const id of saved)libraryPlayed.add(id);
-}catch{}
-const rounds=new Map([[libraryGroup,libraryPlayed]]);
-function playedIds(){
-  if(!rounds.has(shuffleGroup)){
-    // Bound the number of transient search queues.
-    if(rounds.size>=32)rounds.delete([...rounds.keys()][1]);
-    rounds.set(shuffleGroup,new Set());
-  }
-  return rounds.get(shuffleGroup);
-}
-function rememberShuffle(index){
-  if(index<0 || !queue.includes(index))return;
-  const seen=playedIds();
-  seen.add(items[index].id);
-  if(seen===libraryPlayed){
-    try{localStorage.setItem(shuffleKey,JSON.stringify([...seen]))}catch{}
-  }
-}
+// Draw independently from the full catalog, skipping only the current track.
+// Reject the partial bucket so every candidate has the same probability.
 function drawTrack(){
-  const seen=playedIds();
-  let choices=queue.filter(i=>!seen.has(items[i].id));
-  if(!choices.length){
-    seen.clear();
-    choices=queue.filter(i=>i!==active);
-  }
-  return choices[Math.floor(Math.random()*choices.length)]??queue[0];
-}
-function rememberTrack(stack){
-  if(active<0)return;
-  stack.push(items[active].id);
-  if(stack.length>256)stack.shift();
+  const count=items.length-(active>=0?1:0);
+  if(!count)return 0;
+  const limit=2**32-(2**32%count);
+  const word=new Uint32Array(1);
+  do{crypto.getRandomValues(word)}while(word[0]>=limit);
+  const index=word[0]%count;
+  return active>=0 && index>=active?index+1:index;
 }
 function step(direction,automatic=false){
   if(mode.value==="shuffle"){
-    const back=direction<0;
-    const source=back?pastTracks:forwardTracks;
-    let index;
-    while(source.length && index===undefined){
-      const id=source.pop();
-      index=queue.find(i=>items[i].id===id && i!==active);
-    }
-    if(index===undefined && queue.length){
-      rememberShuffle(active);
-      index=drawTrack();
-    }
-    if(index===undefined || index<0)return;
-    if(index!==active)rememberTrack(back?forwardTracks:pastTracks);
-    select(index,true,true);
+    if(items.length)select(drawTrack(),true,true);
     return;
   }
   if(!queue.length)return;
@@ -806,7 +803,7 @@ mode.onclick=()=>{
   const keys=Object.keys(modes);
   mode.value=keys[(keys.indexOf(mode.value)+1)%keys.length];
   showMode();
-  pastTracks=[];forwardTracks=[];controls();
+  controls();
 };
 const title=file=>file.name;
 function clock(n){n=Math.floor(Number.isFinite(n)?n:0);return (n>=3600?Math.floor(n/3600)+":":"")+String(Math.floor(n/60)%60).padStart(n>=3600?2:1,"0")+":"+String(n%60).padStart(2,"0")}
@@ -840,8 +837,8 @@ function controls(){
   const wrap=filtered,position=queue.indexOf(active);
   const current=position<0?"—":String(position+1).padStart(2,"0");
   $("position").textContent=current+" / "+String(queue.length).padStart(2,"0");
-  $("prev").disabled=mode.value==="shuffle"?!pastTracks.length && !queue.some(i=>i!==active):!queue.length||!wrap&&position===0;
-  $("next").disabled=mode.value==="shuffle"?!forwardTracks.length && !queue.length:!queue.length||!wrap&&position===queue.length-1;
+  $("prev").disabled=mode.value==="shuffle"?items.length<2:!queue.length||!wrap&&position===0;
+  $("next").disabled=mode.value==="shuffle"?!items.length:!queue.length||!wrap&&position===queue.length-1;
   $("shareSong").disabled=$("hero").disabled=$("play").disabled=active<0;
 }
 function render(){
@@ -921,11 +918,6 @@ async function start(shared=false,handoff=false){
 function select(i,play,fromQueue=false,shared=false){
   if(i<0||i>=items.length)return;
   if(storyDialog.open){resumeSong=null;storyDialog.close();storyVideo.pause()}
-  if(!fromQueue && mode.value==="shuffle" && i!==active){
-    rememberTrack(pastTracks);
-    forwardTracks=[];
-  }
-  if(play && mode.value==="shuffle")rememberShuffle(i);
   sample();active=i;newRound();closeEditor();details();pausePlayback();$("cover").hidden=false;$("status").textContent="";
   sharedPrompt(false);systemTitle();media.autoplay=shared;media.src="play/"+encodeURIComponent(items[i].id);
   // A failed handoff can leave a pending seek even after replacing src.
@@ -984,21 +976,11 @@ async function refresh(){
     const res=await fetch("list",{cache:"no-store"});
     if(!res.ok){const body=await res.json().catch(()=>({}));throw Error(body.error||"读取失败（HTTP "+res.status+"）")}
     const updated=await res.json(),key=items[active]?.id;
-    const changed=items.length!==updated.length||items.some((f,i)=>f.id!==updated[i].id);
     items=updated;active=items.findIndex(f=>f.id===key);rebuildQueue();$("status").textContent="";
-    if(changed){
-      const ids=new Set(items.map(item=>item.id));
-      pastTracks=pastTracks.filter(id=>ids.has(id));
-      forwardTracks=forwardTracks.filter(id=>ids.has(id));
-      for(const seen of rounds.values())for(const id of seen)if(!ids.has(id))seen.delete(id);
-    }
     catalogLoaded=true;
     if(pendingSong!==null){render();controls();openSharedSong();return}
     if(active>=0){details();$("name").textContent=title(items[active]);render();controls()}
-    else if(items.length){
-      const resume=mode.value==="shuffle" && queue.length && playedIds().size;
-      select(resume?drawTrack():0,false);
-    }
+    else if(items.length)select(0,false);
     else{const other=media===audio?picture:audio;other.removeAttribute("src");other.load();systemTitle();newRound();closeEditor();details();pausePlayback();media.removeAttribute("src");media.load();$("cover").hidden=false;$("name").textContent="选择视频";render();controls();progress()}
   }catch(e){$("status").textContent=e.message+"。请点击刷新重试。"}finally{$("reload").disabled=false}
 }
@@ -1034,7 +1016,6 @@ on("ratechange",()=>{if(anchor){sample();mark()}});
 on("volumechange",()=>{$("volume").value=media.muted?0:media.volume;paintRange($("volume"));icon($("mute"),media.muted?"muted":"volume");label($("mute"),media.muted?"取消静音":"静音")});
 on("playing",()=>{
   if(media.paused||recovery?.waiting||recovery?.loading)return;
-  if(mode.value==="shuffle")rememberShuffle(active);
   cancelRecovery();media.autoplay=false;sharedPrompt(false);registerSystemControls();mark();$("cover").hidden=true;$("status").textContent="";controls()});
 on("pause",()=>{sample();anchor=null;controls()});on("timeupdate",()=>{sample();progress()});on("durationchange",progress);
 on("ended",()=>{if(!media.ended || !wantsPlayback)return;wantsPlayback=false;finishRound();controls();step(1,true)});
@@ -1048,7 +1029,14 @@ on("error",()=>{
 }
 function registerSystemControls(){
   if(!system)return;
-  systemAction("play",()=>{if(storyDialog.open){storyVideo.play().catch(()=>{});return}if(media.ended)newRound();start()});
+  systemAction("play",()=>{
+    if(storyDialog.open){storyVideo.play().catch(()=>{});return}
+    if(media.ended)newRound();
+    if(usingBackgroundAudio() && active>=0){
+      wantsPlayback=true;
+      resumeBackgroundAudio();
+    }else start();
+  });
   systemAction("pause",()=>{if(storyDialog.open)storyVideo.pause();else pausePlayback()});
   systemAction("previoustrack",()=>{if(!storyDialog.open && !$("prev").disabled)step(-1)});
   systemAction("nexttrack",()=>{if(!storyDialog.open && !$("next").disabled)step(1)});
